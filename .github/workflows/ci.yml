@@ -10,6 +10,8 @@ on:
       - '.clang-format'
       - 'meson.build'
       - 'pyproject.toml'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
