@@ -10,6 +10,8 @@ on:
       - '.clang-format'
       - 'meson.build'
       - 'pyproject.toml'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
@@ -25,7 +27,7 @@ jobs:
   coverage:
     needs: [style]
     name: check code coverage
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,7 +43,7 @@ jobs:
     needs: [style]
     strategy:
       matrix:
-        os: ['macos-14', 'macos-15-intel', 'ubuntu-24.04', 'windows-2025']
+        os: ['macos-15-intel', 'macos-latest', 'ubuntu-latest', 'windows-latest']
     name: build-native on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     steps:
@@ -56,7 +58,7 @@ jobs:
 
   build-wasm:
     needs: [style]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
       - uses: pypa/cibuildwheel@v4.2.0
@@ -72,7 +74,7 @@ jobs:
   release:
     if: github.ref_type == 'tag'
     needs: [coverage, build-native, build-wasm]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     environment:
       name: pypi
       url: https://pypi.org/p/pysorteddict
