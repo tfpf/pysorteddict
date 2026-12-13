@@ -41,7 +41,7 @@ jobs:
     needs: [style]
     strategy:
       matrix:
-        os: ['macos-latest', 'macos-latest-large', 'ubuntu-latest', 'windows-latest']
+        os: ['macos-15-intel', 'macos-latest', 'ubuntu-latest', 'windows-latest']
     name: build-native on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     steps:
