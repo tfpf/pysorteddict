@@ -129,5 +129,5 @@ When it is time to release a new version, create a pull request making only the 
     committed and pushed. Alternatively, run `PIP_NO_BUILD_ISOLATION= cibuildwheel --platform pyodide` locally.
   * Move the Pyodide wheels to `docs/extra/simple/pysorteddict/`.
   * Run `hatch run docs:assets`. The output of the command should name the aforementioned wheels and no other files.
-* Document the new version in `docs/documentation.md`.
+* Describe the updated working of the library in `docs/documentation.md` (if applicable).
 * Summarise the changes in `docs/changelog.md`.
