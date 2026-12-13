@@ -72,7 +72,7 @@ jobs:
   release:
     if: github.ref_type == 'tag'
     needs: [coverage, build-native, build-wasm]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     environment:
       name: pypi
       url: https://pypi.org/p/pysorteddict
