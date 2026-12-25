@@ -14,60 +14,31 @@ Code for the static website you are viewing right now.
 
 Core logic.
 
-#### `sorted_dict_type.cc`
-
-Implementation of the Python `SortedDict` type.
-
-#### `sorted_dict_view_type.cc`
-
-Implementation of views over `SortedDict` objects—superclasses of `SortedDictItems`, `SortedDictItemsFwdIter`,
-`SortedDictItemsRevIter`, `SortedDictKeys`,  `SortedDictKeysFwdIter`, `SortedDictKeysRevIter`, `SortedDictValues`,
-`SortedDictValuesFwdIter` and `SortedDictValuesRevIter`.
-
-#### `sorted_dict_items_type.cc`
-
-Implementation of the Python `SortedDictItems`, `SortedDictItemsFwdIter` and `SortedDictItemsRevIter` types. Exposed to
-users only indirectly via `SortedDict.items`.
-
-#### `sorted_dict_keys_type.cc`
-
-Implementation of the Python `SortedDictKeys`, `SortedDictKeysFwdIter` and `SortedDictKeysRevIter` types. Exposed to
-users only indirectly via `SortedDict.keys`.
-
-#### `sorted_dict_values_type.cc`
-
-Implementation of the Python `SortedDictValues`, `SortedDictValuesFwdIter` and `SortedDictValuesRevIter` types. Exposed
-to users only indirectly via `SortedDict.values`.
-
-#### `sorted_dict_module.cc`
-
-Implementation of the Python `pysorteddict` module. Glue between Python methods and C++ methods.
-
-#### `sorted_dict_utils.hh`
-
-Miscellanies for ease of development.
+* `sorted_dict_type.cc` implements the Python `SortedDict` type.
+* `sorted_dict_view_type.cc` implements views over `SortedDict` objects.
+* `sorted_dict_items_type.cc` implements the Python `SortedDictItems`, `SortedDictItemsFwdIter` and
+  `SortedDictItemsRevIter` types; these are exposed to users only indirectly via `SortedDict.items`.
+* `sorted_dict_keys_type.cc` implements the Python `SortedDictKeys`, `SortedDictKeysFwdIter` and `SortedDictKeysRevIter`
+  types; these are exposed to users only indirectly via `SortedDict.keys`.
+* `sorted_dict_values_type.cc` implements the Python `SortedDictValues`, `SortedDictValuesFwdIter` and
+  `SortedDictValuesRevIter` types; these are exposed to users only indirectly via `SortedDict.values`.
+* `sorted_dict_module.cc` implements the Python `pysorteddict` module; it glues the Python and C++ methods together.
+* `sorted_dict_utils.hh` contains miscellanies for ease of development.
 
 ### `tests/functional/`
 
 Functional tests.
 
-#### `test_fuzz.py`
-
-Randomised attribute-based behavioural tests which cover most scenarios.
-
-#### `test_specific.py`
-
-Tests for specific scenarios not covered by the above.
+* `test_fuzz.py` contains randomised attribute-based behavioural tests which cover most scenarios.
+* `test_specific.py` contains tests for scenarios not covered by the above.
 
 ### `tests/performance/`
 
 Performance tests.
 
-#### `performance.ipynb`
+## Workflow
 
-Tests to benchmark the performance of some methods.
-
-## Development
+I am not actively accepting code contributions. Nonetheless, the development workflow is documented below.
 
 ### Setup
 
@@ -78,9 +49,9 @@ An editable installation of pysorteddict allows modification of C++ source files
 files are automatically recompiled when pysorteddict is imported. However, [a full reinstall is required when adding new
 files or updating metadata](https://mesonbuild.com/meson-python/how-to-guides/editable-installs.html).
 
-#### Automatic Setup
+#### Automatic Setup (Recommended)
 
-[Hatch](https://hatch.pypa.io/latest/) is recommended to set up pysorteddict for development. Enter the command
+Use [Hatch](https://hatch.pypa.io/latest/) to set up pysorteddict for development. Enter the command
 
 ```shell
 hatch shell
@@ -119,9 +90,20 @@ pip install --editable . --no-build-isolation
 ```
 :::
 
+### Features and Fixes
+
+To add a feature or fix a bug, create a pull request making the following changes.
+
+* Update any source files required.
+* Summarise the changes in `docs/changelog.md` under the section named 'Unreleased'.
+  * If the section doesn't exist, create it just above the one for the latest version.
+* Add functional and performance tests for the new code (if applicable).
+
+Ensure that all tests pass in GitHub Actions before merging the pull request.
+
 ### Release
 
-When it is time to release a new version, create a pull request making only the following changes.
+To release a new version, create a pull request making only the following changes.
 
 * Update `project.version` in `pyproject.toml`.
 * Obtain the Pyodide wheels for the new version and add them to the distribution archive.
@@ -130,4 +112,23 @@ When it is time to release a new version, create a pull request making only the 
   * Move the Pyodide wheels to `docs/extra/simple/pysorteddict/`.
   * Run `hatch run docs:assets`. The output of the command should name the aforementioned wheels and no other files.
 * Describe the updated working of the library in `docs/documentation.md` (if applicable).
-* Summarise the changes in `docs/changelog.md`.
+* Rename the topmost section from 'Unreleased' to the version followed by its release date in brackets in
+  `docs/changelog.md`.
+
+Build the website locally by running `hatch run docs:docs` and inspect all pages visually before merging the pull
+request.
+
+### Performance
+
+To evaluate and report the performance of a recently released version, create a pull request making only the following
+changes.
+
+* Update the specifications of the performance test machine in `docs/performance.md`.
+* Specify the version of pysorteddict to test in `tool.hatch.envs.perf` in `pyproject.toml`.
+* Run `hatch run perf:perf`.
+* Run `hatch run docs:assets`. The output of the command should name the performance graphs and no other files.
+* Revert any changes to `tests/performance/performance.ipynb`.
+  * This file should never contain the outputs of the code cells in it. Change it only when modifying the code therein.
+
+Build the website locally by running `hatch run docs:docs` and inspect the page titled 'Performance' visually before
+merging the pull request.
