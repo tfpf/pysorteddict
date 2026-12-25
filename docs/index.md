@@ -73,7 +73,7 @@ verify(pysorteddict.SortedDict())
 :::{details} pysorteddict is stable under mutation during iteration.
 :class: notice
 
-Modifications are allowed during iteration. The results are consistent and well-defined.
+Modifications made during iteration have consistent and well-defined results.
 
 In contrast, a `sortedcontainers.SortedDict` behaves improperly without reporting errors upon modification during
 iteration.
@@ -105,7 +105,7 @@ verify(pysorteddict.SortedDict())
 :class: notice
 
 Keys are not automatically converted between compatible types. For instance, although `0 == 0.0`, a
-`pysorteddict.SortedDict` with integers keys will reject `0.0`.
+`pysorteddict.SortedDict` with integer keys will reject `0.0`.
 
 In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys.
 :::
