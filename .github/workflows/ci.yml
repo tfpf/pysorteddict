@@ -21,7 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./clang-format.bash
-      - run: pipx run hatch check --fix
+      - run: pipx run hatch check code
+        if: success() || failure()
+      - run: pipx run hatch check fmt
         if: success() || failure()
 
   coverage:
