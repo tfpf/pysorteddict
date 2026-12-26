@@ -1,5 +1,5 @@
 [build-system]
-requires = ["meson-python"]
+requires = ["meson==1.12.1", "meson-python"]
 build-backend = "mesonpy"
 
 [project]
