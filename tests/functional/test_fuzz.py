@@ -342,14 +342,14 @@ class FuzzMachine(RuleBasedStateMachine):
     @precondition(prec_key_type_not_set)
     @rule(instance=rule_sorted_dict_or_sorted_dict_keys(), key=all_keys)
     def contains_key_type_not_set(self, instance, key):
-        with pytest.raises(RuntimeError, match="key type not set: insert at least one item first"):
+        with pytest.raises(RuntimeError, match="key type not set"):
             _ = key in instance
 
     @precondition(prec_key_type_set)
     @rule(instance=rule_sorted_dict_or_sorted_dict_keys(), key=rule_key_wrong_type())
     def contains_wrong_type(self, instance, key):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             _ = key in instance
 
@@ -382,7 +382,7 @@ class FuzzMachine(RuleBasedStateMachine):
     @rule(key=rule_key_wrong_type(), value=st.integers())
     def contains2_wrong_type(self, key, value):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             _ = (key, value) in self.sorted_dict_items
 
@@ -408,14 +408,14 @@ class FuzzMachine(RuleBasedStateMachine):
     @precondition(prec_key_type_not_set)
     @rule(key=all_keys)
     def getitem_key_type_not_set(self, key):
-        with pytest.raises(RuntimeError, match="key type not set: insert at least one item first"):
+        with pytest.raises(RuntimeError, match="key type not set"):
             self.sorted_dict[key]
 
     @precondition(prec_key_type_set)
     @rule(key=rule_key_wrong_type())
     def getitem_wrong_type(self, key):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict[key]
 
@@ -497,7 +497,7 @@ class FuzzMachine(RuleBasedStateMachine):
     @rule(key=rule_key_wrong_type())
     def setitem_wrong_type(self, key):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict[key] = None
 
@@ -533,14 +533,14 @@ class FuzzMachine(RuleBasedStateMachine):
     @precondition(prec_key_type_not_set)
     @rule(key=all_keys)
     def delitem_key_type_not_set(self, key):
-        with pytest.raises(RuntimeError, match="key type not set: insert at least one item first"):
+        with pytest.raises(RuntimeError, match="key type not set"):
             del self.sorted_dict[key]
 
     @precondition(prec_key_type_set)
     @rule(key=rule_key_wrong_type())
     def delitem_wrong_type(self, key):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             del self.sorted_dict[key]
 
@@ -654,14 +654,14 @@ class FuzzMachine(RuleBasedStateMachine):
     @precondition(prec_key_type_not_set)
     @rule(key=all_keys)
     def get_key_type_not_set(self, key):
-        with pytest.raises(RuntimeError, match="key type not set: insert at least one item first"):
+        with pytest.raises(RuntimeError, match="key type not set"):
             self.sorted_dict.get(key)
 
     @precondition(prec_key_type_set)
     @rule(key=rule_key_wrong_type())
     def get_wrong_type(self, key):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.get(key)
 
@@ -697,14 +697,14 @@ class FuzzMachine(RuleBasedStateMachine):
     @precondition(prec_key_type_not_set)
     @rule(key=all_keys)
     def setdefault_key_type_not_set(self, key):
-        with pytest.raises(RuntimeError, match="key type not set: insert at least one item first"):
+        with pytest.raises(RuntimeError, match="key type not set"):
             self.sorted_dict.setdefault(key)
 
     @precondition(prec_key_type_set)
     @rule(key=rule_key_wrong_type())
     def setdefault_wrong_type(self, key):
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.setdefault(key)
 
@@ -792,7 +792,7 @@ class FuzzMachine(RuleBasedStateMachine):
         self.normal_dict.update(good_other)
         key = bad_other[0][0]
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.update(dict([*good_other, *bad_other]))
 
@@ -817,7 +817,7 @@ class FuzzMachine(RuleBasedStateMachine):
     def update_unsupported(self, bad_other):
         key = bad_other[0][0]
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.update(dict(bad_other))
 
@@ -833,7 +833,7 @@ class FuzzMachine(RuleBasedStateMachine):
         self.normal_dict.update(good_other)
         key = bad_other[0][0]
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.update(dict([*good_other, *bad_other]))
 
@@ -899,7 +899,7 @@ class FuzzMachine(RuleBasedStateMachine):
         self.normal_dict.update(good_other)
         key = bad_other[0][0]
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.update([*good_other, *bad_other])
 
@@ -924,7 +924,7 @@ class FuzzMachine(RuleBasedStateMachine):
     def update2_unsupported(self, bad_other):
         key = bad_other[0][0]
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.update(bad_other)
 
@@ -958,7 +958,7 @@ class FuzzMachine(RuleBasedStateMachine):
         self.normal_dict.update(good_other)
         key = bad_other[0][0]
         with pytest.raises(
-            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want type {self.key_type}")
         ):
             self.sorted_dict.update([*good_other, *bad_other])
 
@@ -984,9 +984,7 @@ class FuzzMachine(RuleBasedStateMachine):
     def update3_wrong_type(self, key):
         with pytest.raises(
             ValueError,
-            match=re.escape(
-                f"got sorted dictionary with key type {type(key)}, want sorted dictionary with key type {self.key_type}"
-            ),
+            match=re.escape(f"got sorted dictionary with key type {type(key)}, want {self.key_type}"),
         ):
             self.sorted_dict.update(SortedDict({key: None}))
 
