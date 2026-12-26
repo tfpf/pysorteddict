@@ -16,7 +16,7 @@ on:
 
 jobs:
   style:
-    name: format C++ and lint Python
+    name: check C++ and Python formatting and Python lints
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
