@@ -165,9 +165,8 @@ bool SortedDictType::are_key_type_and_key_value_pair_good(PyObject* key, PyObjec
     {
         if (value == nullptr)
         {
-            // No key-value pairs have been inserted, so can't get or delete
-            // anything.
-            PyErr_SetString(PyExc_RuntimeError, "key type not set: insert at least one item first");
+            // Can't get or delete anything.
+            PyErr_SetString(PyExc_RuntimeError, "key type not set");
             return false;
         }
 
@@ -184,7 +183,7 @@ bool SortedDictType::are_key_type_and_key_value_pair_good(PyObject* key, PyObjec
     // At this point, the key type is guaranteed to be non-null.
     if (!key_type_set_here && !Py_IS_TYPE(key, this->key_type))
     {
-        PyErr_Format(PyExc_TypeError, "got key %R of type %R, want key of type %R", key, Py_TYPE(key), this->key_type);
+        PyErr_Format(PyExc_TypeError, "got key %R of type %R, want type %R", key, Py_TYPE(key), this->key_type);
         return false;
     }
 
@@ -347,8 +346,7 @@ bool SortedDictType::update_from_sorted_dict(PyObject* sd)
     if (this->key_type != nullptr && sd_cast->key_type != nullptr && this->key_type != sd_cast->key_type)
     {
         PyErr_Format(
-            PyExc_ValueError, "got sorted dictionary with key type %R, want sorted dictionary with key type %R",
-            sd_cast->key_type, this->key_type
+            PyExc_ValueError, "got sorted dictionary with key type %R, want %R", sd_cast->key_type, this->key_type
         );
         return false;
     }
