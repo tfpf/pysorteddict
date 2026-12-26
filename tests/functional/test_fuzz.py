@@ -877,7 +877,9 @@ class FuzzMachine(RuleBasedStateMachine):
     def update2_not_unpackable_after_empty(self, good_other):
         self.key_type = type(good_other[0][0])
         self.normal_dict.update(good_other)
-        with pytest.raises(TypeError, match="got non-sequence element, want all elements to be sequences"):
+        with pytest.raises(
+            TypeError, match=f"got non-sequence element at position {len(good_other)}, want sequence of length 2"
+        ):
             self.sorted_dict.update([*good_other, None])
 
     @precondition(prec_key_type_not_set)
@@ -936,7 +938,9 @@ class FuzzMachine(RuleBasedStateMachine):
     @rule(good_other=rule_items_right_type())
     def update2_not_unpackable_after(self, good_other):
         self.normal_dict.update(good_other)
-        with pytest.raises(TypeError, match="got non-sequence element, want all elements to be sequences"):
+        with pytest.raises(
+            TypeError, match=f"got non-sequence element at position {len(good_other)}, want sequence of length 2"
+        ):
             self.sorted_dict.update([*good_other, None])
 
     @precondition(prec_key_type_set)
