@@ -429,11 +429,10 @@ bool SortedDictType::update_from_sequence(PyObject* sq)
             // Was there an error or did I exhaust all elements?
             return PyErr_Occurred() == nullptr;
         }
-        PyObjectWrapper item_unpacked(
-            PySequence_Fast(item.get(), "got non-sequence element, want all elements to be sequences")  // 🆕
-        );
+        PyObjectWrapper item_unpacked(PySequence_Fast(item.get(), ""));  // 🆕
         if (item_unpacked == nullptr)
         {
+            PyErr_Format(PyExc_TypeError, "got non-sequence element at position %zd, want sequence of length 2", i);
             return false;
         }
         Py_ssize_t sz = PySequence_Fast_GET_SIZE(item_unpacked.get());
