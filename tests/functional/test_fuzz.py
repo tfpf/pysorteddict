@@ -448,9 +448,7 @@ class FuzzMachine(RuleBasedStateMachine):
         idx = 0.0
         with pytest.raises(
             TypeError,
-            match=re.escape(
-                f"got index {idx} of type {type(idx)}, want index of type <class 'int'> or <class 'slice'>"
-            ),
+            match=re.escape(f"got index {idx} of type {type(idx)}, want type <class 'int'> or <class 'slice'>"),
         ):
             instance[idx]
 
