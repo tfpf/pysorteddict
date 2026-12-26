@@ -116,6 +116,10 @@ features = ["docs"]
 [tool.hatch.envs.docs.scripts]
 assets = "cd docs/ && zip -FSr assets.zip _static/fonts/ _static/images/ extra/simple/pysorteddict/*.whl"
 docs = "cd docs/ && sphinx-build ./ _build/"
+serve = [
+    "docs",
+    "cd docs/_build/ && python -m http.server",
+]
 
 [tool.hatch.envs.perf]
 dependencies = [

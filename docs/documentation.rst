@@ -159,7 +159,7 @@ unless annotated with a message about working differently in the future.
 
             d = SortedDict(None)
 
-         Raises ``TypeError`` if ``other`` did not yield a sequence at some point.
+         Raises ``TypeError`` if ``other`` is not a mapping and did not yield a sequence at some point.
 
          .. jupyter-execute::
             :raises:
@@ -168,7 +168,7 @@ unless annotated with a message about working differently in the future.
 
             d = SortedDict([None])
 
-         Raises ``ValueError`` if ``other`` did not yield a 2-length sequence at some point.
+         Raises ``ValueError`` if ``other`` is not a mapping and did not yield a 2-length sequence at some point.
 
          .. jupyter-execute::
             :raises:
@@ -813,7 +813,7 @@ unless annotated with a message about working differently in the future.
             d = SortedDict()
             d.update(None)
 
-         Raises ``TypeError`` if ``other`` did not yield a sequence at some point.
+         Raises ``TypeError`` if ``other`` is not a mapping and did not yield a sequence at some point.
 
          .. jupyter-execute::
             :raises:
@@ -823,7 +823,7 @@ unless annotated with a message about working differently in the future.
             d = SortedDict()
             d.update([None])
 
-         Raises ``ValueError`` if ``other`` did not yield a 2-length sequence at some point.
+         Raises ``ValueError`` if ``other`` is not a mapping and did not yield a 2-length sequence at some point.
 
          .. jupyter-execute::
             :raises:
@@ -832,6 +832,19 @@ unless annotated with a message about working differently in the future.
 
             d = SortedDict()
             d.update([[None]])
+
+         Raises ``ValueError`` if the key type is set and ``other`` is a ``SortedDict`` with a different key type.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d.key_type = int
+            other = SortedDict()
+            other.key_type = float
+            d.update(other)
 
          Raises the same exception that:
 
@@ -916,8 +929,11 @@ There are three view types.
 
       Return a forward iterator over the key-value pairs in the sorted dictionary view.
 
-      .. details:: Modifications made while iterating over the key-value pairs have well-defined behaviour.
+      .. details:: Attempting mutation while iterating over the key-value pairs has well-defined behaviour.
          :class: notice
+
+         Insertions and updations are always permitted. Deletions are always permitted except in one edge case; see the
+         exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear`.
 
          .. jupyter-execute::
 
@@ -936,14 +952,15 @@ There are three view types.
             for key, value in d.items():
                print(key, "->", value)
 
-         See the exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear` for the caveats.
-
    .. method:: __reversed__() -> SortedDictItemsRevIter
 
       Return a reverse iterator over the key-value pairs in the sorted dictionary view.
 
-      .. details:: Modifications made while iterating over the key-value pairs have well-defined behaviour.
+      .. details:: Attempting mutation while reverse-iterating over the key-value pairs has well-defined behaviour.
          :class: notice
+
+         Insertions and updations are always permitted. Deletions are always permitted except in one edge case; see the
+         exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear`.
 
          .. jupyter-execute::
 
@@ -961,8 +978,6 @@ There are three view types.
 
             for key, value in d.items():
                print(key, "->", value)
-
-         See the exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear` for the caveats.
 
 .. class:: SortedDictKeys
 
@@ -1012,8 +1027,11 @@ There are three view types.
 
       Return a forward iterator over the keys in the sorted dictionary view.
 
-      .. details:: Modifications made while iterating over the keys have well-defined behaviour.
+      .. details:: Attempting mutation while iterating over the keys has well-defined behaviour.
          :class: notice
+
+         Insertions and updations are always permitted. Deletions are always permitted except in one edge case; see the
+         exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear`.
 
          .. jupyter-execute::
 
@@ -1032,14 +1050,15 @@ There are three view types.
             for key, value in d.items():
                print(key, "->", value)
 
-         See the exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear` for the caveats.
-
    .. method:: __reversed__() -> SortedDictKeysRevIter
 
       Return a reverse iterator over the keys in the sorted dictionary view.
 
-      .. details:: Modifications made while iterating over the keys have well-defined behaviour.
+      .. details:: Attempting mutation while reverse-iterating over the keys has well-defined behaviour.
          :class: notice
+
+         Insertions and updations are always permitted. Deletions are always permitted except in one edge case; see the
+         exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear`.
 
          .. jupyter-execute::
 
@@ -1057,8 +1076,6 @@ There are three view types.
 
             for key, value in d.items():
                print(key, "->", value)
-
-         See the exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear` for the caveats.
 
 .. class:: SortedDictValues
 
@@ -1108,8 +1125,11 @@ There are three view types.
 
       Return a forward iterator over the values in the sorted dictionary view.
 
-      .. details:: Modifications made while iterating over the values have well-defined behaviour.
+      .. details:: Attempting mutation while iterating over the values has well-defined behaviour.
          :class: notice
+
+         Insertions and updations are always permitted. Deletions are always permitted except in one edge case; see the
+         exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear`.
 
          .. jupyter-execute::
 
@@ -1128,14 +1148,15 @@ There are three view types.
             for key, value in d.items():
                print(key, "->", value)
 
-         See the exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear` for the caveats.
-
    .. method:: __reversed__() -> SortedDictValuesRevIter
 
       Return a reverse iterator over the values in the sorted dictionary view.
 
-      .. details:: Modifications made while iterating over the values have well-defined behaviour.
+      .. details:: Attempting mutation while reverse-iterating over the values has well-defined behaviour.
          :class: notice
+
+         Insertions and updations are always permitted. Deletions are always permitted except in one edge case; see the
+         exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear`.
 
          .. jupyter-execute::
 
@@ -1153,5 +1174,3 @@ There are three view types.
 
             for key, value in d.items():
                print(key, "->", value)
-
-         See the exceptions raised by :meth:`SortedDict.__delitem__` and :meth:`SortedDict.clear` for the caveats.

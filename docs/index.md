@@ -73,7 +73,7 @@ verify(pysorteddict.SortedDict())
 :::{details} pysorteddict is stable under mutation during iteration.
 :class: notice
 
-Modifications made during iteration have consistent and well-defined results.
+Attempting modification during iteration has consistent and well-defined results.
 
 In contrast, a `sortedcontainers.SortedDict` behaves improperly without reporting errors upon modification during
 iteration.

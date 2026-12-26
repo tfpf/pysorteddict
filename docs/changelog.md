@@ -14,9 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.15.1](https://github.com/tfpf/pysorteddict/compare/v0.15.0...v0.15.1) (2026-09-25)
 
-### Added
+### Changed
 
-* `SortedDict` method `update` enhancement (slightly faster processing) for `SortedDict` arguments
+* `SortedDict` method `update` processes `SortedDict` arguments faster
   ([#298](https://github.com/tfpf/pysorteddict/pull/298)).
 
 ### Fixed
