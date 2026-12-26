@@ -16,12 +16,14 @@ on:
 
 jobs:
   style:
-    name: format C++ and lint Python
+    name: check C++ and Python formatting and Python lints
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: ./clang-format.bash
-      - run: pipx run hatch fmt --check
+      - run: pipx run hatch check code
+        if: success() || failure()
+      - run: pipx run hatch check fmt
         if: success() || failure()
 
   coverage:
