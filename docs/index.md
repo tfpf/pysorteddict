@@ -39,15 +39,16 @@ There are many sorted dictionary implementations for Python. Foremost among them
 which has seen use in real-world applications. (It also provides sorted list and set implementations, but those aren't
 in the scope of pysorteddict.) So why use the sorted dictionary from pysorteddict instead of Sorted Containers?
 
-pysorteddict has some rather attractive features which Sorted Containers does not have.
+pysorteddict has some rather attractive features. It upholds one of the tenets of Python, namely that programmers are
+protected from incorrect usage (sometimes with exceptions) rather than made responsible for ensuring proper operation.
 
-:::{details} pysorteddict is correct.
+:::{details} pysorteddict is coherent.
 :class: notice
 
-NaN is unconditionally rejected as a key.
+Consistency of the internal state is enforced by rejecting NaN as a key unconditionally.
 
-In contrast, a `sortedcontainers.SortedDict` accepts NaN, resulting in an order of keys which cannot truly be
-considered sorted.
+In contrast, a `sortedcontainers.SortedDict` makes it the programmer's responsibility to ensure a total order. Nothing
+stops NaN from being inserted, resulting in an order of keys which cannot truly be considered sorted.
 
 :::{jupyter-execute}
 :raises:
@@ -75,8 +76,9 @@ verify(pysorteddict.SortedDict())
 
 Attempting modification during iteration has consistent and well-defined results.
 
-In contrast, a `sortedcontainers.SortedDict` behaves improperly without reporting errors upon modification during
-iteration.
+In contrast, a `sortedcontainers.SortedDict` makes it the programmer's responsibility to avoid modifying it while
+iterating over it. Nothing stops that, and it thereby behaves improperly, sometimes without reporting errors and
+yielding keys which do not exist or missing keys which do exist. (The documentation is vague about what happens when.)
 
 :::{jupyter-execute}
 :raises:
@@ -104,20 +106,56 @@ verify(pysorteddict.SortedDict())
 :::{details} pysorteddict is strongly typed.
 :class: notice
 
-Keys are not automatically converted between compatible types. For instance, although `0 == 0.0`, a
-`pysorteddict.SortedDict` with integer keys will reject `0.0`.
+Conceptually different keys are considered different.
 
-In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys.
+In contrast, a `sortedcontainers.SortedDict` inherits the behaviour of Python, treating `0` as `False` and `1` as
+`True`.
+
+:::{jupyter-execute}
+:raises:
+
+import pysorteddict
+import sortedcontainers
+
+
+def verify(d):
+    print(d.__class__)
+    d[1.0] = None
+    print(d[True], end="\n\n")
+    # Allowing the above is debatable in a sorted dictionary.
+
+
+verify(sortedcontainers.SortedDict())
+verify(pysorteddict.SortedDict())
+:::
 :::
 
 :::{details} pysorteddict is strict.
 :class: notice
 
-Conceptually different keys are considered different. For instance, although `0 == False`, a `pysorteddict.SortedDict`
-with integer keys will reject `False`.
+Keys are not automatically converted between compatible types.
 
-In contrast, a `sortedcontainers.SortedDict` inherits the behaviour of Python, treating `0` as `False` and `1` as
-`True`.
+In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking the integrity in
+some edge cases. For instance, 10<sup>308</sup> is placed before 10.0<sup>308</sup> − 1 because of floating-point
+precision loss.
+
+:::{jupyter-execute}
+:raises:
+
+import pysorteddict
+import sortedcontainers
+
+
+def verify(d):
+    print(d.__class__)
+    d[10**308] = None
+    d[10.0**308 - 1] = None
+    print([*d][1], end="\n\n")
+
+
+verify(sortedcontainers.SortedDict())
+verify(pysorteddict.SortedDict())
+:::
 :::
 
 :::{details} pysorteddict is robust.
