@@ -61,42 +61,6 @@ unless annotated with a message about working differently in the future.
 
    Other key types are not supported; to use them, set :envvar:`PYSORTEDDICT_ALLOW_ANY_KEY_TYPE`.
 
-   .. details:: Shadowing standard library modules providing these types may lead to undefined behaviour.
-      :class: warning
-
-      .. code-block:: python
-
-         import textwrap
-         from pathlib import Path
-
-         with Path(__file__).with_name("decimal.py").open("w") as writer:
-             print(
-                 textwrap.dedent(
-                     """
-                     import math
-
-                     Decimal = type(
-                        "Decimal",
-                        (float,),
-                        {"is_nan": lambda self: math.isnan(self)},
-                     )
-                     """
-                 ),
-                 file=writer,
-             )
-
-         from decimal import Decimal
-
-         from pysorteddict import SortedDict
-
-         d = SortedDict()
-         d[Decimal(0)] = None
-
-      Here, the imported ``Decimal`` (which is actually ``float`` with an ``is_nan`` method defined) came from the
-      newly created ``decimal.py`` instead of the standard library module ``decimal``. This will work. However, if
-      ``Decimal.__lt__`` (the comparison function used by the underlying C++ ``std::map``) is overridden to raise an
-      exception, undefined behaviour will result.
-
    .. classmethod:: __class_getitem__(hint: tuple[type, type])
 
       Return a generic alias for use in type hints.
@@ -1181,7 +1145,7 @@ There are three view types.
 
 .. envvar:: PYSORTEDDICT_ALLOW_ANY_KEY_TYPE
 
-   Allow using any key type, not just the supported ones.
+   Allow using any key type, not just a supported one.
 
    .. jupyter-execute::
 
@@ -1189,14 +1153,49 @@ There are three view types.
 
       from pysorteddict import SortedDict
 
-      d = SortedDict()
       os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+
+      d = SortedDict()
       d[(32.4, "foo")] = ()
       d[(30, "bar")] = [100]
       d[(True, "baz")] = 3.14
       print(d)
 
-   .. details:: This environment variable may work differently in the future.
-      :class: critical
+   .. details:: Indiscriminate use of this environment variable may result in undefined behaviour.
+      :class: warning
 
-      This feature is for power users only. It is not stable and may change without a major version bump.
+      Given a sorted dictionary containing keys of an unsupported type, if any key is changed in any way whatsoever or
+      if any two keys are not comparable, undefined behaviour will result.
+
+      .. jupyter-execute::
+
+         import collections
+         import os
+
+         from pysorteddict import SortedDict
+
+         os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+
+         d = SortedDict()
+         key = ["foo"]
+         d[key] = None
+         # key.append("bar")  # Undefined behaviour: a key changed.
+
+         d = SortedDict()
+         d[[]] = None
+         d[["foo"]] = None
+         # d[[3.14]] = None  # Undefined behaviour: keys aren't comparable.
+
+         d = SortedDict()
+         d[[]] = None
+         d[["foo"]] = None
+         d[["bar", "baz"]] = None
+         print(d)
+
+         Point = collections.namedtuple("Point", ["x", "y"])
+         d = SortedDict()
+         d[Point(6.4, 1.9)] = "here"
+         d[Point(3.1, 8.5)] = "there"
+         print(d)
+
+
