@@ -59,6 +59,8 @@ unless annotated with a message about working differently in the future.
    * ``time.struct_time``
    * ``uuid.UUID``
 
+   Other key types are not supported; to use them, set :envvar:`PYSORTEDDICT_ALLOW_ANY_KEY_TYPE`.
+
    .. details:: Shadowing standard library modules providing these types may lead to undefined behaviour.
       :class: warning
 
@@ -1174,3 +1176,27 @@ There are three view types.
 
             for key, value in d.items():
                print(key, "->", value)
+
+.. rubric:: Environment Variables
+
+.. envvar:: PYSORTEDDICT_ALLOW_ANY_KEY_TYPE
+
+   Allow using any key type, not just the supported ones.
+
+   .. jupyter-execute::
+
+      import os
+
+      from pysorteddict import SortedDict
+
+      d = SortedDict()
+      os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+      d[(32.4, "foo")] = ()
+      d[(30, "bar")] = [100]
+      d[(True, "baz")] = 3.14
+      print(d)
+
+   .. details:: This environment variable may work differently in the future.
+      :class: critical
+
+      This feature is for power users only. It is not stable and may change without a major version bump.
