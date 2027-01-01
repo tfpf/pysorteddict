@@ -95,7 +95,7 @@ unless annotated with a message about working differently in the future.
       ``Decimal.__lt__`` (the comparison function used by the underlying C++ ``std::map``) is overridden to raise an
       exception, undefined behaviour will result.
 
-   .. classmethod:: __class_getitem__(hint: tuple(type, type))
+   .. classmethod:: __class_getitem__(hint: tuple[type, type])
 
       Return a generic alias for use in type hints.
 
