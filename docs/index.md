@@ -41,6 +41,7 @@ in the scope of pysorteddict.) So why use the sorted dictionary from pysorteddic
 
 pysorteddict has some rather attractive features. It upholds one of the tenets of Python, namely that programmers are
 protected from incorrect usage (sometimes with exceptions) rather than made responsible for ensuring proper operation.
+At the same time, power users may opt in to reduce some of those protections in exchange for advanced usage.
 
 :::{details} pysorteddict is coherent.
 :class: notice
@@ -100,6 +101,37 @@ def verify(d):
 
 verify(sortedcontainers.SortedDict())
 verify(pysorteddict.SortedDict())
+:::
+:::
+
+:::{details} pysorteddict is flexible.
+:class: notice
+
+Supported key types are types from the standard library which have a total order. However, power users may opt in to an
+unsafe mode which trades that restriction for the freedom to pick any key type, even an unhashable one.
+
+In contrast, a `sortedcontainers.SortedDict` has only one operating mode (analogous to the aforementioned usafe mode of
+`pysorteddict.SortedDict`). Even then, it does not support unhashable key types.
+
+:::{jupyter-execute}
+:raises:
+
+import os
+
+import pysorteddict
+import sortedcontainers
+
+
+def verify(d):
+    print(d.__class__)
+    d[[]] = None
+    d[[""]] = None
+    print(d, end="\n\n")
+
+
+os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+verify(pysorteddict.SortedDict())
+verify(sortedcontainers.SortedDict())
 :::
 :::
 
