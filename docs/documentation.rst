@@ -59,7 +59,8 @@ unless annotated with a message about working differently in the future.
    * ``time.struct_time``
    * ``uuid.UUID``
 
-   Other key types are not supported; to use them, set :envvar:`PYSORTEDDICT_ALLOW_ANY_KEY_TYPE`.
+   Other key types are not supported. Nonetheless, they can be used by setting
+   :envvar:`PYSORTEDDICT_ALLOW_ANY_KEY_TYPE`.
 
    .. classmethod:: __class_getitem__(hint: tuple[type, type])
 
