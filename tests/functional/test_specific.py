@@ -56,3 +56,18 @@ def test_recursive_repr():
     sorted_dict = SortedDict(zip(keys, values, strict=True))
     sorted_dict[4] = sorted_dict
     assert str(sorted_dict) == "SortedDict({1: None, 4: SortedDict({...}), 5: None})"
+
+
+def test_pysorteddict_allow_any_key_type_empty(monkeypatch):
+    sorted_dict = SortedDict()
+    with monkeypatch.context() as ctx:
+        ctx.setenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE", "")
+        with pytest.raises(ValueError, match="got <class 'tuple'>, want a supported key type"):
+            sorted_dict.key_type = tuple
+
+
+def test_pysorteddict_allow_any_key_type(monkeypatch):
+    sorted_dict = SortedDict()
+    with monkeypatch.context() as ctx:
+        ctx.setenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE", "1")
+        sorted_dict.key_type = tuple
