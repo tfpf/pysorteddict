@@ -61,8 +61,8 @@ def verify(d):
     print(d.__class__)
     keys = [5.0, 1.8, 2.2, float("nan"), 6.3, 8.5, 3.8, 4.7]
     for key in keys:
+        # This should raise if `key` is NaN.
         d[key] = None
-        # The above line should raise if `key` is NaN.
     print([*d], end="\n\n")
 
 
@@ -93,8 +93,8 @@ def verify(d):
         d[key] = None
     for key in d:
         print(key)
+        # This should either terminate the loop or raise.
         d.clear()
-        # The above line should either terminate the loop or raise.
     print()
 
 
@@ -121,8 +121,8 @@ import sortedcontainers
 def verify(d):
     print(d.__class__)
     d[1.0] = None
+    # Allowing this is debatable in a sorted dictionary.
     print(d[True], end="\n\n")
-    # Allowing the above is debatable in a sorted dictionary.
 
 
 verify(sortedcontainers.SortedDict())
