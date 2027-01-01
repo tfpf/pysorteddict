@@ -38,4 +38,7 @@ struct PyErrorClearer
     }
 };
 
+// Environment variables.
+char const* const PYSORTEDDICT_ALLOW_ANY_KEY_TYPE = "PYSORTEDDICT_ALLOW_ANY_KEY_TYPE";
+
 #endif

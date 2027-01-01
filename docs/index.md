@@ -136,7 +136,7 @@ verify(pysorteddict.SortedDict())
 Keys are not automatically converted between compatible types.
 
 In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking the integrity in
-some edge cases. For instance, 10<sup>308</sup> is placed before 10.0<sup>308</sup> − 1 because of floating-point
+some edge cases. For instance, 10<sup>308</sup> + 1 is placed before 10.0<sup>308</sup> − 1 because of floating-point
 precision loss.
 
 :::{jupyter-execute}
@@ -148,7 +148,7 @@ import sortedcontainers
 
 def verify(d):
     print(d.__class__)
-    d[10**308] = None
+    d[10**308 + 1] = None
     d[10.0**308 - 1] = None
     print([*d][1], end="\n\n")
 
