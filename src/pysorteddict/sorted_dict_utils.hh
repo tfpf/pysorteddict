@@ -38,4 +38,9 @@ struct PyErrorClearer
     }
 };
 
+namespace env
+{
+inline constexpr char const* pysorteddict_allow_any_key_type = "PYSORTEDDICT_ALLOW_ANY_KEY_TYPE";
+}
+
 #endif

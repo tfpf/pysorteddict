@@ -75,7 +75,7 @@ static PyTypeObject* PyUUID_Type;
  */
 bool SortedDictType::try_set_key_type(PyObject* key_type)
 {
-    char const* pysorteddict_allow_any_key_type = std::getenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE");
+    char const* pysorteddict_allow_any_key_type = std::getenv(env::pysorteddict_allow_any_key_type);
     if (pysorteddict_allow_any_key_type != nullptr && *pysorteddict_allow_any_key_type != '\0')
     {
         this->key_type = reinterpret_cast<PyTypeObject*>(key_type);
