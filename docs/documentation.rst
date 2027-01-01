@@ -1199,4 +1199,9 @@ There are three view types.
          d[Point(3.1, 8.5)] = "there"
          print(d)
 
+.. jupyter-execute::
+   :hide-code:
 
+   import os
+
+   del os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"]

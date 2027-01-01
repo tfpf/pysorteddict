@@ -135,6 +135,14 @@ verify(sortedcontainers.SortedDict())
 :::
 :::
 
+:::{jupyter-execute}
+:hide-code:
+
+import os
+
+del os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"]
+:::
+
 :::{details} pysorteddict is strongly typed.
 :class: notice
 
