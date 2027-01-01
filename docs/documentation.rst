@@ -843,7 +843,7 @@ unless annotated with a message about working differently in the future.
             d = SortedDict()
             d.key_type = int
             other = SortedDict()
-            other.key_type = str
+            other.key_type = float
             d.update(other)
 
          Raises the same exception that:
