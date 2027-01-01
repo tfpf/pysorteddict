@@ -1,7 +1,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
-#include <cstdlib>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <string>
@@ -75,10 +75,11 @@ static PyTypeObject* PyUUID_Type;
  */
 bool SortedDictType::try_set_key_type(PyObject* key_type)
 {
-    char const *pysorteddict_allow_any_key_type = std::getenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE");
-    if(pysorteddict_allow_any_key_type != nullptr && *pysorteddict_allow_any_key_type != '\0') {
-            this->key_type = reinterpret_cast<PyTypeObject*>( key_type);
-            return true;
+    char const* pysorteddict_allow_any_key_type = std::getenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE");
+    if (pysorteddict_allow_any_key_type != nullptr && *pysorteddict_allow_any_key_type != '\0')
+    {
+        this->key_type = reinterpret_cast<PyTypeObject*>(key_type);
+        return true;
     }
     static PyTypeObject* allowed_key_types[] = {
         &PyBool_Type,
