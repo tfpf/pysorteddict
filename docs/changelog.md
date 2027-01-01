@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased](https://github.com/tfpf/pysorteddict/compare/v0.15.2...main)
+
+### Added
+
+* Environment variable `PYSORTEDDICT_ALLOW_ANY_KEY_TYPE` as a key type check restriction override
+  ([#309](https://github.com/tfpf/pysorteddict/pull/309)).
+
 ## [0.15.2](https://github.com/tfpf/pysorteddict/compare/v0.15.1...v0.15.2) (2026-12-13)
 
 ### Fixed
