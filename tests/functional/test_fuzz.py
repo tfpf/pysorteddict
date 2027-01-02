@@ -402,6 +402,32 @@ class FuzzMachine(RuleBasedStateMachine):
         assert (key, self.normal_dict[key]) in self.sorted_dict_items
 
     ###########################################################################
+    # `ior`.
+    ###########################################################################
+
+    @rule()
+    def ior_not_iterable(self):
+        with pytest.raises(TypeError, match="object is not iterable"):
+            self.sorted_dict |= None
+
+    @precondition(prec_key_type_not_set)
+    @rule(good_other=rule_items_supported(), bad_other=rule_items_unsupported())
+    def ior_items_wrong_type_empty(self, good_other, bad_other):
+        self.key_type = type(good_other[0][0])
+        self.normal_dict.update(good_other)
+        key = bad_other[0][0]
+        with pytest.raises(
+            TypeError, match=re.escape(f"got key {key!r} of type {type(key)}, want key of type {self.key_type}")
+        ):
+            self.sorted_dict |= [*good_other, *bad_other]
+
+    @precondition(prec_key_type_set)
+    @rule(good_other=rule_items_right_type())
+    def ior(self, good_other):
+        self.normal_dict |= good_other
+        self.sorted_dict |= good_other
+
+    ###########################################################################
     # `getitem` for the sorted dictionary.
     ###########################################################################
 
