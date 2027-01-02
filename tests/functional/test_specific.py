@@ -31,6 +31,13 @@ def test_remove_first_element_while_referenced_by_reverse_iterator():
         next(r)
 
 
+def test_self_update():
+    keys = [*range(10)]
+    sorted_dict = SortedDict(zip(keys, range(10, 20), strict=True))
+    sorted_dict.update(sorted_dict)
+    assert [*sorted_dict] == keys
+
+
 def test_type_hint():
     SortedDict[str, float]
 
@@ -41,3 +48,26 @@ def test_subclassable():
 
 def test_version():
     assert version("pysorteddict") == __version__
+
+
+def test_recursive_repr():
+    keys = [1, 5]
+    values = [None] * len(keys)
+    sorted_dict = SortedDict(zip(keys, values, strict=True))
+    sorted_dict[4] = sorted_dict
+    assert str(sorted_dict) == "SortedDict({1: None, 4: SortedDict({...}), 5: None})"
+
+
+def test_pysorteddict_allow_any_key_type_empty(monkeypatch):
+    sorted_dict = SortedDict()
+    with monkeypatch.context() as ctx:
+        ctx.setenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE", "")
+        with pytest.raises(ValueError, match="got <class 'tuple'>, want a supported key type"):
+            sorted_dict.key_type = tuple
+
+
+def test_pysorteddict_allow_any_key_type(monkeypatch):
+    sorted_dict = SortedDict()
+    with monkeypatch.context() as ctx:
+        ctx.setenv("PYSORTEDDICT_ALLOW_ANY_KEY_TYPE", "1")
+        sorted_dict.key_type = tuple

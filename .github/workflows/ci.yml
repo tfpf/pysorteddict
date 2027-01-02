@@ -10,22 +10,26 @@ on:
       - '.clang-format'
       - 'meson.build'
       - 'pyproject.toml'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
   style:
-    name: format C++ and lint Python
+    name: check C++ and Python formatting and Python lints
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: ./clang-format.bash
-      - run: pipx run hatch fmt --check
+      - run: pipx run hatch check code
+        if: success() || failure()
+      - run: pipx run hatch check fmt
         if: success() || failure()
 
   coverage:
     needs: [style]
     name: check code coverage
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,7 +45,7 @@ jobs:
     needs: [style]
     strategy:
       matrix:
-        os: ['macos-14', 'macos-15-intel', 'ubuntu-24.04', 'windows-2025']
+        os: ['macos-15-intel', 'macos-latest', 'ubuntu-latest', 'windows-latest']
     name: build-native on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     steps:
@@ -56,7 +60,7 @@ jobs:
 
   build-wasm:
     needs: [style]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
       - uses: pypa/cibuildwheel@v4.2.0

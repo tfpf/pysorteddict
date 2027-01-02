@@ -1,6 +1,7 @@
 #define PY_SSIZE_T_CLEAN
 #include <Python.h>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <string>
@@ -12,6 +13,8 @@
 #include "sorted_dict_utils.hh"
 #include "sorted_dict_values_type.hh"
 #include "sorted_dict_view_type.hh"
+
+extern PyTypeObject sorted_dict_type;
 
 /**
  * Import a Python type.
@@ -72,6 +75,12 @@ static PyTypeObject* PyUUID_Type;
  */
 bool SortedDictType::try_set_key_type(PyObject* key_type)
 {
+    char const* pysorteddict_allow_any_key_type = std::getenv(PYSORTEDDICT_ALLOW_ANY_KEY_TYPE);
+    if (pysorteddict_allow_any_key_type != nullptr && *pysorteddict_allow_any_key_type != '\0')
+    {
+        this->key_type = reinterpret_cast<PyTypeObject*>(key_type);
+        return true;
+    }
     static PyTypeObject* allowed_key_types[] = {
         &PyBool_Type,
         &PyBytes_Type,
@@ -279,6 +288,92 @@ std::pair<FwdIterType, bool> SortedDictType::try_find(PyObject* key)
 }
 
 /**
+ * Remove a key-value pair.
+ *
+ * @param key Key of the key-value pair to remove.
+ * @param it Iterator pointing to the lower bound of the key.
+ * @param found Whether the key was found (i.e. whether removal is possible).
+ *
+ * @return 0 if a key-value pair was removed, else -1.
+ */
+int SortedDictType::delitem_impl(PyObject* key, FwdIterType it, bool found)
+{
+    if (!found)
+    {
+        PyErr_SetObject(PyExc_KeyError, key);
+        return -1;
+    }
+    if (!this->is_deletion_allowed(it->second.known_referrers))
+    {
+        return -1;
+    }
+    Py_DECREF(it->first);
+    Py_DECREF(it->second.value);
+    this->map->erase(it);
+    return 0;
+}
+
+/**
+ * Map a value to a key.
+ *
+ * @param key Key.
+ * @param value Value.
+ * @param it Iterator pointing to the lower bound of the key.
+ * @param found Whether the key was found (i.e. whether to modify or add).
+ *
+ * @return 0.
+ */
+int SortedDictType::setitem_impl(PyObject* key, PyObject* value, FwdIterType it, bool found)
+{
+    if (!found)
+    {
+        // The hint is correct; the key-value pair will get inserted just
+        // before it.
+        this->map->emplace_hint(it, Py_NewRef(key), value);  // 🆕
+    }
+    else
+    {
+        Py_DECREF(it->second.value);
+        it->second.value = value;
+    }
+    Py_INCREF(value);  // 🆕
+    return 0;
+}
+
+/**
+ * Update the sorted dictionary with the keys and values from the given
+ * sorted dictionary.
+ *
+ * @param sd Sorted dictionary.
+ *
+ * @return `true` if successful, else `false`.
+ */
+bool SortedDictType::update_from_sorted_dict(PyObject* sd)
+{
+    SortedDictType* sd_cast = reinterpret_cast<SortedDictType*>(sd);
+    if (this->key_type != nullptr && sd_cast->key_type != nullptr && this->key_type != sd_cast->key_type)
+    {
+        PyErr_Format(
+            PyExc_ValueError, "got sorted dictionary with key type %R, want sorted dictionary with key type %R",
+            sd_cast->key_type, this->key_type
+        );
+        return false;
+    }
+    for (auto& item : *sd_cast->map)
+    {
+        PyObject* key = item.first;
+        PyObject* value = item.second.value;
+        auto [it, found] = this->try_find(key);
+        this->setitem_impl(key, value, it, found);
+    }
+    if (this->key_type == nullptr && !this->map->empty())
+    {
+        this->key_type = sd_cast->key_type;
+    }
+    return true;
+}
+
+/**
  * Update the sorted dictionary with the keys and values from the given
  * mapping.
  *
@@ -374,7 +469,19 @@ bool SortedDictType::update_from_sequence(PyObject* sq)
  */
 bool SortedDictType::update_from_object(PyObject* ob)
 {
-    return PyObject_HasAttrString(ob, "keys") ? this->update_from_mapping(ob) : this->update_from_sequence(ob);
+    if (Py_Is(reinterpret_cast<PyObject*>(this), ob))
+    {
+        return true;
+    }
+    if (PyObject_TypeCheck(ob, &sorted_dict_type) != 0)
+    {
+        return this->update_from_sorted_dict(ob);
+    }
+    if (PyObject_HasAttrString(ob, "keys") == 1)
+    {
+        return this->update_from_mapping(ob);
+    }
+    return this->update_from_sequence(ob);
 }
 
 PyObject* SortedDictType::update_impl(PyObject* const* args, Py_ssize_t nargs)
@@ -402,7 +509,7 @@ PyObject* SortedDictType::repr(void)
 {
     char const* delimiter = "";
     char const* actual_delimiter = ", ";
-    std::string this_repr_utf8 = "SortedDict" LEFT_PARENTHESIS LEFT_CURLY_BRACKET;
+    std::string this_repr_utf8 = SORTED_DICT_REPR_START LEFT_PARENTHESIS LEFT_CURLY_BRACKET;
     for (auto& item : *this->map)
     {
         PyObjectWrapper key_repr(PyObject_Repr(item.first));  // 🆕
@@ -410,18 +517,26 @@ PyObject* SortedDictType::repr(void)
         {
             return nullptr;
         }
-        PyObjectWrapper value_repr(PyObject_Repr(item.second.value));  // 🆕
-        if (value_repr == nullptr)
-        {
-            return nullptr;
-        }
-        Py_ssize_t key_repr_size, value_repr_size;
+        Py_ssize_t key_repr_size;
         char const* key_repr_utf8 = PyUnicode_AsUTF8AndSize(key_repr.get(), &key_repr_size);
-        char const* value_repr_utf8 = PyUnicode_AsUTF8AndSize(value_repr.get(), &value_repr_size);
-        this_repr_utf8.append(delimiter)
-            .append(key_repr_utf8, key_repr_size)
-            .append(": ")
-            .append(value_repr_utf8, value_repr_size);
+        this_repr_utf8.append(delimiter).append(key_repr_utf8, key_repr_size).append(": ");
+
+        PyObject* value = item.second.value;
+        if (Py_Is(reinterpret_cast<PyObject*>(this), value))
+        {
+            this_repr_utf8.append(SORTED_DICT_REPR_RECURSIVE, SORTED_DICT_REPR_RECURSIVE_SIZE);
+        }
+        else
+        {
+            PyObjectWrapper value_repr(PyObject_Repr(value));  // 🆕
+            if (value_repr == nullptr)
+            {
+                return nullptr;
+            }
+            Py_ssize_t value_repr_size;
+            char const* value_repr_utf8 = PyUnicode_AsUTF8AndSize(value_repr.get(), &value_repr_size);
+            this_repr_utf8.append(value_repr_utf8, value_repr_size);
+        }
         delimiter = actual_delimiter;
     }
     this_repr_utf8.append(RIGHT_CURLY_BRACKET RIGHT_PARENTHESIS);
@@ -528,47 +643,12 @@ int SortedDictType::setitem(PyObject* key, PyObject* value)
     {
         return -1;
     }
-
-    // Insertion will be faster if the approximate location is known. Hence,
-    // look for the nearest match.
     auto [it, found] = this->try_find(key);
-
     if (value == nullptr)
     {
-        // Remove the key-value pair.
-        if (!found)
-        {
-            PyErr_SetObject(PyExc_KeyError, key);
-            return -1;
-        }
-        if (!this->is_deletion_allowed(it->second.known_referrers))
-        {
-            return -1;
-        }
-        Py_DECREF(it->first);
-        Py_DECREF(it->second.value);
-        this->map->erase(it);
-        return 0;
+        return this->delitem_impl(key, it, found);
     }
-
-    // Map the value to the key. This merely stores additional references to
-    // the key (if applicable) and the value. If I ever plan to allow mutable
-    // types as keys, I should store references to their copies instead. Like
-    // the C++ standard library containers do.
-    if (!found)
-    {
-        // Insert a new key-value pair. The hint is correct; the key will get
-        // inserted just before it.
-        this->map->emplace_hint(it, Py_NewRef(key), value);  // 🆕
-    }
-    else
-    {
-        // Replace the previously-mapped value.
-        Py_DECREF(it->second.value);
-        it->second.value = value;
-    }
-    Py_INCREF(value);  // 🆕
-    return 0;
+    return this->setitem_impl(key, value, it, found);
 }
 
 PyObject* SortedDictType::iter(PyTypeObject* type)

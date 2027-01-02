@@ -39,38 +39,129 @@ There are many sorted dictionary implementations for Python. Foremost among them
 which has seen use in real-world applications. (It also provides sorted list and set implementations, but those aren't
 in the scope of pysorteddict.) So why use the sorted dictionary from pysorteddict instead of Sorted Containers?
 
-pysorteddict has some rather attractive features which Sorted Containers does not have.
+pysorteddict has some rather attractive features. It upholds one of the tenets of Python, namely that programmers are
+protected from incorrect usage (sometimes with exceptions) rather than made responsible for ensuring proper operation.
 
-### Strongly Typed
+:::{details} pysorteddict is coherent.
+:class: notice
 
-Keys are not automatically converted between compatible types. For instance, although `0 == 0.0` in Python, a sorted
-dictionary with integer keys will reject `0.0`.
+Consistency of the internal state is enforced by rejecting NaN as a key unconditionally.
 
-The sorted dictionary from Sorted Containers allows mixing integer and float keys.
+In contrast, a `sortedcontainers.SortedDict` makes it the programmer's responsibility to ensure a total order. Nothing
+stops NaN from being inserted, resulting in an order of keys which cannot truly be considered sorted.
 
-### Strict
+:::{jupyter-execute}
+:raises:
 
-Conceptually different keys are considered different. For instance, although `0 == False` in Python, a sorted
-dictionary with integer keys will not fetch the value mapped to `0` when queried with `False`.
+import pysorteddict
+import sortedcontainers
 
-The sorted dictionary from Sorted Containers inherits Python's default behaviour, treating `0` as `False` and `1` as
+
+def verify(d):
+    print(d.__class__)
+    keys = [5.0, 1.8, 2.2, float("nan"), 6.3, 8.5, 3.8, 4.7]
+    for key in keys:
+        d[key] = None
+        # The above line should raise if `key` is NaN.
+    print([*d], end="\n\n")
+
+
+verify(sortedcontainers.SortedDict())
+verify(pysorteddict.SortedDict())
+:::
+:::
+
+:::{details} pysorteddict is stable under mutation during iteration.
+:class: notice
+
+Attempting modification during iteration has consistent and well-defined results.
+
+In contrast, a `sortedcontainers.SortedDict` makes it the programmer's responsibility to avoid modifying it while
+iterating over it. Nothing stops that, and it thereby behaves improperly, sometimes without reporting errors and
+yielding keys which do not exist or missing keys which do exist. (The documentation is vague about what happens when.)
+
+:::{jupyter-execute}
+:raises:
+
+import pysorteddict
+import sortedcontainers
+
+
+def verify(d):
+    print(d.__class__)
+    for key in range(4):
+        d[key] = None
+    for key in d:
+        print(key)
+        d.clear()
+        # The above line should either terminate the loop or raise.
+    print()
+
+
+verify(sortedcontainers.SortedDict())
+verify(pysorteddict.SortedDict())
+:::
+:::
+
+:::{details} pysorteddict is strongly typed.
+:class: notice
+
+Conceptually different keys are considered different.
+
+In contrast, a `sortedcontainers.SortedDict` inherits the behaviour of Python, treating `0` as `False` and `1` as
 `True`.
 
-### Correct
+:::{jupyter-execute}
+:raises:
 
-NaN is unconditionally rejected as a key.
+import pysorteddict
+import sortedcontainers
 
-The sorted dictionary from Sorted Containers accepts NaN, resulting in an order of keys which cannot truly be
-considered sorted. Subsequent reorderings will place NaN in arbitrary positions.
 
-### Stable Under Mutation During Iteration
+def verify(d):
+    print(d.__class__)
+    d[1.0] = None
+    print(d[True], end="\n\n")
+    # Allowing the above is debatable in a sorted dictionary.
 
-Modifications to a sorted dictionary are allowed while iterating over it, and the results are consistent and
-well-defined.
 
-The sorted dictionary from Sorted Containers also allows modifications while iterating over it, but the results are
-clearly wrong: for instance, an iterator over it will keep yielding keys even after the dictionary is cleared.
+verify(sortedcontainers.SortedDict())
+verify(pysorteddict.SortedDict())
+:::
+:::
 
-### Robust
+:::{details} pysorteddict is strict.
+:class: notice
+
+Keys are not automatically converted between compatible types.
+
+In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking the integrity in
+some edge cases. For instance, 10<sup>308</sup> + 1 is placed before 10.0<sup>308</sup> − 1 because of floating-point
+precision loss.
+
+:::{jupyter-execute}
+:raises:
+
+import pysorteddict
+import sortedcontainers
+
+
+def verify(d):
+    print(d.__class__)
+    d[10**308 + 1] = None
+    d[10.0**308 - 1] = None
+    print([*d][1], end="\n\n")
+
+
+verify(sortedcontainers.SortedDict())
+verify(pysorteddict.SortedDict())
+:::
+:::
+
+:::{details} pysorteddict is robust.
+:class: notice
 
 Computations are relegated to the robust C++ sorted dictionary.
+
+In contrast, a `sortedcontainers.SortedDict` is written in Python and uses a custom data structure.
+:::
