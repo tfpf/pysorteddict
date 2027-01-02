@@ -205,6 +205,85 @@ unless annotated with a message about working differently in the future.
 
       Return a human-readable representation of the sorted dictionary.
 
+   .. method:: __ior__(other: Iterable[Sequence[Any]] | Mapping[Any, Any])
+
+      Update the sorted dictionary with the keys and values from ``other``. The behaviour is roughly equivalent to the
+      following.
+
+      .. code-block:: python
+
+         def __ior__(self, other):
+            self.update(other)
+
+      The insertion of key-value pairs is delegated to :meth:`SortedDict.update`.
+
+      .. jupyter-execute::
+
+         from pysorteddict import SortedDict
+
+         d = SortedDict()
+
+         d |= [("foo", ()), ("bar", [100]), ("baz", 3.14)]
+         print(d)
+
+         d |= {"spam": {}}
+         print(d)
+
+         d |= SortedDict({"eggs": ""})
+         print(d)
+
+      .. details:: This method may raise exceptions.
+         :class: warning
+
+         Raises ``TypeError`` if ``other`` is not iterable.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d |= None
+
+         Raises ``TypeError`` if ``other`` is not a mapping and did not yield a sequence at some point.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d |= [None]
+
+         Raises ``ValueError`` if ``other`` is not a mapping and did not yield a 2-length sequence at some point.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d |= [[None]]
+
+         Raises ``ValueError`` if the key type is set and ``other`` is a ``SortedDict`` with a different key type.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d.key_type = int
+            other = SortedDict()
+            other.key_type = str
+            d |= other
+
+         Raises the same exception that:
+
+         * iterating over ``other`` raises (if any).
+         * reading ``other[key]`` raises (if any).
+         * writing ``self[key]`` (:meth:`SortedDict.__setitem__`) raises (if any).
+
    .. method:: __contains__(key: Any) -> bool
 
       Return whether ``key`` is present in the sorted dictionary.
