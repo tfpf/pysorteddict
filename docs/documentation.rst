@@ -59,43 +59,10 @@ unless annotated with a message about working differently in the future.
    * ``time.struct_time``
    * ``uuid.UUID``
 
-   .. details:: Shadowing standard library modules providing these types may lead to undefined behaviour.
-      :class: warning
+   Other key types are not supported. Nonetheless, they can be used by setting
+   :envvar:`PYSORTEDDICT_ALLOW_ANY_KEY_TYPE`.
 
-      .. code-block:: python
-
-         import textwrap
-         from pathlib import Path
-
-         with Path(__file__).with_name("decimal.py").open("w") as writer:
-             print(
-                 textwrap.dedent(
-                     """
-                     import math
-
-                     Decimal = type(
-                        "Decimal",
-                        (float,),
-                        {"is_nan": lambda self: math.isnan(self)},
-                     )
-                     """
-                 ),
-                 file=writer,
-             )
-
-         from decimal import Decimal
-
-         from pysorteddict import SortedDict
-
-         d = SortedDict()
-         d[Decimal(0)] = None
-
-      Here, the imported ``Decimal`` (which is actually ``float`` with an ``is_nan`` method defined) came from the
-      newly created ``decimal.py`` instead of the standard library module ``decimal``. This will work. However, if
-      ``Decimal.__lt__`` (the comparison function used by the underlying C++ ``std::map``) is overridden to raise an
-      exception, undefined behaviour will result.
-
-   .. classmethod:: __class_getitem__(hint: tuple(type, type))
+   .. classmethod:: __class_getitem__(hint: tuple[type, type])
 
       Return a generic alias for use in type hints.
 
@@ -237,6 +204,85 @@ unless annotated with a message about working differently in the future.
    .. method:: __repr__() -> str
 
       Return a human-readable representation of the sorted dictionary.
+
+   .. method:: __ior__(other: Iterable[Sequence[Any]] | Mapping[Any, Any])
+
+      Update the sorted dictionary with the keys and values from ``other``. The behaviour is roughly equivalent to the
+      following.
+
+      .. code-block:: python
+
+         def __ior__(self, other):
+            self.update(other)
+
+      The insertion of key-value pairs is delegated to :meth:`SortedDict.update`.
+
+      .. jupyter-execute::
+
+         from pysorteddict import SortedDict
+
+         d = SortedDict()
+
+         d |= [("foo", ()), ("bar", [100]), ("baz", 3.14)]
+         print(d)
+
+         d |= {"spam": {}}
+         print(d)
+
+         d |= SortedDict({"eggs": ""})
+         print(d)
+
+      .. details:: This method may raise exceptions.
+         :class: warning
+
+         Raises ``TypeError`` if ``other`` is not iterable.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d |= None
+
+         Raises ``TypeError`` if ``other`` is not a mapping and did not yield a sequence at some point.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d |= [None]
+
+         Raises ``ValueError`` if ``other`` is not a mapping and did not yield a 2-length sequence at some point.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d |= [[None]]
+
+         Raises ``ValueError`` if the key type is set and ``other`` is a ``SortedDict`` with a different key type.
+
+         .. jupyter-execute::
+            :raises:
+
+            from pysorteddict import SortedDict
+
+            d = SortedDict()
+            d.key_type = int
+            other = SortedDict()
+            other.key_type = str
+            d |= other
+
+         Raises the same exception that:
+
+         * iterating over ``other`` raises (if any).
+         * reading ``other[key]`` raises (if any).
+         * writing ``self[key]`` (:meth:`SortedDict.__setitem__`) raises (if any).
 
    .. method:: __contains__(key: Any) -> bool
 
@@ -843,7 +889,7 @@ unless annotated with a message about working differently in the future.
             d = SortedDict()
             d.key_type = int
             other = SortedDict()
-            other.key_type = float
+            other.key_type = str
             d.update(other)
 
          Raises the same exception that:
@@ -1174,3 +1220,67 @@ There are three view types.
 
             for key, value in d.items():
                print(key, "->", value)
+
+.. rubric:: Environment Variables
+
+.. envvar:: PYSORTEDDICT_ALLOW_ANY_KEY_TYPE
+
+   Allow using any key type, not just a supported one.
+
+   .. jupyter-execute::
+
+      import os
+
+      from pysorteddict import SortedDict
+
+      os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+
+      d = SortedDict()
+      d[(32.4, "foo")] = ()
+      d[(30, "bar")] = [100]
+      d[(True, "baz")] = 3.14
+      print(d)
+
+   .. details:: Indiscriminate use of this environment variable may result in undefined behaviour.
+      :class: warning
+
+      Given a sorted dictionary containing keys of an unsupported type, if any key is changed in any way whatsoever or
+      if any two keys are not comparable, undefined behaviour will result.
+
+      .. jupyter-execute::
+
+         import collections
+         import os
+
+         from pysorteddict import SortedDict
+
+         os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+
+         d = SortedDict()
+         key = ["foo"]
+         d[key] = None
+         # key.append("bar")  # Undefined behaviour: a key changed.
+
+         d = SortedDict()
+         d[[]] = None
+         d[["foo"]] = None
+         # d[[3.14]] = None  # Undefined behaviour: keys aren't comparable.
+
+         d = SortedDict()
+         d[[]] = None
+         d[["foo"]] = None
+         d[["bar", "baz"]] = None
+         print(d)
+
+         Point = collections.namedtuple("Point", ["x", "y"])
+         d = SortedDict()
+         d[Point(6.4, 1.9)] = "here"
+         d[Point(3.1, 8.5)] = "there"
+         print(d)
+
+.. jupyter-execute::
+   :hide-code:
+
+   import os
+
+   del os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"]

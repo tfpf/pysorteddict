@@ -41,6 +41,7 @@ in the scope of pysorteddict.) So why use the sorted dictionary from pysorteddic
 
 pysorteddict has some rather attractive features. It upholds one of the tenets of Python, namely that programmers are
 protected from incorrect usage (sometimes with exceptions) rather than made responsible for ensuring proper operation.
+At the same time, power users may opt in to reduce some of those protections in exchange for advanced usage.
 
 :::{details} pysorteddict is coherent.
 :class: notice
@@ -61,8 +62,8 @@ def verify(d):
     print(d.__class__)
     keys = [5.0, 1.8, 2.2, float("nan"), 6.3, 8.5, 3.8, 4.7]
     for key in keys:
+        # This should raise if `key` is NaN.
         d[key] = None
-        # The above line should raise if `key` is NaN.
     print([*d], end="\n\n")
 
 
@@ -93,14 +94,53 @@ def verify(d):
         d[key] = None
     for key in d:
         print(key)
+        # This should either terminate the loop or raise.
         d.clear()
-        # The above line should either terminate the loop or raise.
     print()
 
 
 verify(sortedcontainers.SortedDict())
 verify(pysorteddict.SortedDict())
 :::
+:::
+
+:::{details} pysorteddict is flexible.
+:class: notice
+
+Supported key types are types from the standard library which have a total order. However, power users may opt in to an
+unsafe mode which trades that restriction for the freedom to pick any key type, even an unhashable one.
+
+In contrast, a `sortedcontainers.SortedDict` has only one operating mode (analogous to the aforementioned usafe mode of
+`pysorteddict.SortedDict`). Even then, it does not support unhashable key types.
+
+:::{jupyter-execute}
+:raises:
+
+import os
+
+import pysorteddict
+import sortedcontainers
+
+
+def verify(d):
+    print(d.__class__)
+    d[[]] = None
+    d[[""]] = None
+    print(d, end="\n\n")
+
+
+os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"] = "1"
+verify(pysorteddict.SortedDict())
+verify(sortedcontainers.SortedDict())
+:::
+:::
+
+:::{jupyter-execute}
+:hide-code:
+
+import os
+
+del os.environ["PYSORTEDDICT_ALLOW_ANY_KEY_TYPE"]
 :::
 
 :::{details} pysorteddict is strongly typed.
@@ -121,8 +161,8 @@ import sortedcontainers
 def verify(d):
     print(d.__class__)
     d[1.0] = None
+    # Allowing this is debatable in a sorted dictionary.
     print(d[True], end="\n\n")
-    # Allowing the above is debatable in a sorted dictionary.
 
 
 verify(sortedcontainers.SortedDict())
@@ -135,8 +175,8 @@ verify(pysorteddict.SortedDict())
 
 Keys are not automatically converted between compatible types.
 
-In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking the integrity in
-some edge cases. For instance, 10<sup>308</sup> + 1 is placed before 10.0<sup>308</sup> − 1 because of floating-point
+In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking integrity in some
+edge cases. For instance, 10<sup>308</sup> + 1 is placed before 10<sup>308</sup> − 1 because of floating-point
 precision loss.
 
 :::{jupyter-execute}
@@ -161,7 +201,7 @@ verify(pysorteddict.SortedDict())
 :::{details} pysorteddict is robust.
 :class: notice
 
-Computations are relegated to the robust C++ sorted dictionary.
+Computations are delegated to the robust C++ sorted dictionary.
 
 In contrast, a `sortedcontainers.SortedDict` is written in Python and uses a custom data structure.
 :::
