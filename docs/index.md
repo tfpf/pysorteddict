@@ -175,8 +175,8 @@ verify(pysorteddict.SortedDict())
 
 Keys are not automatically converted between compatible types.
 
-In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking the integrity in
-some edge cases. For instance, 10<sup>308</sup> + 1 is placed before 10.0<sup>308</sup> − 1 because of floating-point
+In contrast, a `sortedcontainers.SortedDict` allows mixing integer and floating-point keys, breaking integrity in some
+edge cases. For instance, 10<sup>308</sup> + 1 is placed before 10.0<sup>308</sup> − 1 because of floating-point
 precision loss.
 
 :::{jupyter-execute}
@@ -201,7 +201,7 @@ verify(pysorteddict.SortedDict())
 :::{details} pysorteddict is robust.
 :class: notice
 
-Computations are relegated to the robust C++ sorted dictionary.
+Computations are delegated to the robust C++ sorted dictionary.
 
 In contrast, a `sortedcontainers.SortedDict` is written in Python and uses a custom data structure.
 :::
